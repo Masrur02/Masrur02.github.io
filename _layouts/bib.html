@@ -2,36 +2,31 @@
 ---
 <!-- _layouts/bib.html -->
       <div class="row">
-        <div class="col-sm-3 {% if entry.preview %}preview{% else %}abbr{% endif %}">
-        {%- if entry.preview -%}
-          {%- assign pv_ext = entry.preview | split: '.' | last | downcase -%}
-          {%- if entry.preview contains '://' -%}
-            {%- assign pv_src = entry.preview -%}
-          {%- elsif pv_ext == 'mp4' or pv_ext == 'webm' -%}
-            {%- assign pv_src = entry.preview | prepend: '/assets/video/publication_preview/' | relative_url -%}
-          {%- else -%}
-            {%- assign pv_src = entry.preview | prepend: '/assets/img/publication_preview/' | relative_url -%}
-          {%- endif -%}
-          {%- if pv_ext == 'mp4' or pv_ext == 'webm' -%}
-          <video class="preview z-depth-1 rounded" src="{{ pv_src }}"{% if entry.preview_poster %} poster="{{ entry.preview_poster | prepend: '/assets/img/publication_preview/' | relative_url }}"{% endif %} autoplay loop muted playsinline preload="metadata"></video>
-          {%- else -%}
-          <img class="preview z-depth-1 rounded" src="{{ pv_src }}" alt="{{ entry.title }}" loading="lazy">
-          {%- endif -%}
-        {%- elsif entry.abbr -%}
-          {%- if site.data.venues[entry.abbr] -%}
-            {%- assign venue_style = nil -%}
-            {%- if site.data.venues[entry.abbr].color != blank -%}
-              {%- assign venue_style = site.data.venues[entry.abbr].color | prepend: 'style="background-color:' | append: '"' -%}
+        <div class="col-sm-4 pub-media-col">
+          <div class="pub-thumb{% unless entry.preview %} pub-thumb-empty{% endunless %}">
+          {%- if entry.preview -%}
+            {%- assign pv_ext = entry.preview | split: '.' | last | downcase -%}
+            {%- if entry.preview contains '://' -%}
+              {%- assign pv_src = entry.preview -%}
+            {%- elsif pv_ext == 'mp4' or pv_ext == 'webm' -%}
+              {%- assign pv_src = entry.preview | prepend: '/assets/video/publication_preview/' | relative_url -%}
+            {%- else -%}
+              {%- assign pv_src = entry.preview | prepend: '/assets/img/publication_preview/' | relative_url -%}
             {%- endif -%}
-            <abbr class="badge" {% if venue_style %}{{venue_style}}{% endif %}><a href="{{site.data.venues[entry.abbr].url}}">{{entry.abbr}}</a></abbr>
-          {%- else -%}
-            <abbr class="badge">{{entry.abbr}}</abbr>
+            {%- if pv_ext == 'mp4' or pv_ext == 'webm' -%}
+            <video class="preview" src="{{ pv_src }}"{% if entry.preview_poster %} poster="{{ entry.preview_poster | prepend: '/assets/img/publication_preview/' | relative_url }}"{% endif %} autoplay loop muted playsinline preload="metadata"></video>
+            {%- else -%}
+            <img class="preview" src="{{ pv_src }}" alt="{{ entry.title }}" loading="lazy">
+            {%- endif -%}
           {%- endif -%}
-        {%- endif -%}
+          {%- if entry.abbr -%}
+            <span class="pub-badge">{{ entry.abbr }}</span>
+          {%- endif -%}
+          </div>
         </div>
 
         <!-- Entry bib key -->
-        <div id="{{entry.key}}" class="col-sm-7">
+        <div id="{{entry.key}}" class="col-sm-8 pub-body">
         {% if entry.type == "thesis" -%}
           {{reference}}
         {%- else %}
@@ -69,7 +64,7 @@
               {%- if forloop.last and author_array_limit == author_array_size -%}and&nbsp;{%- endif -%}
             {%- endif -%}
             {%- if author_is_self -%}
-              <em>{{author.first}} {{author.last}}</em>
+              <span class="pub-self">{{author.first}} {{author.last}}</span>
             {%- else -%}
               {%- if coauthor_url -%}
                 <a href="{{coauthor_url}}">{{author.first}} {{author.last}}</a>
@@ -115,10 +110,14 @@
 
           <!-- Journal/Book title and date -->
           {% assign proceedings = "inproceedings, incollection" | split: ','%}
+          {%- assign venue_abbr = '' -%}
+          {%- if entry.abbr -%}{%- capture venue_abbr -%}&nbsp;(<strong>{{ entry.abbr }}</strong>){%- endcapture -%}{%- endif -%}
           {% if entry.type == "article" -%}
-            {%- capture entrytype -%}<em>{{entry.journal}}</em>{%- endcapture -%}
+            {%- if entry.journal == entry.abbr -%}{%- assign venue_abbr = '' -%}{%- endif -%}
+            {%- capture entrytype -%}<em>{% if venue_abbr == '' %}<strong>{{entry.journal}}</strong>{% else %}{{entry.journal}}{{ venue_abbr }}{% endif %}</em>,{%- endcapture -%}
           {%- elsif proceedings contains entry.type -%}
-            {%- capture entrytype -%}<em>In {{entry.booktitle}}</em> {%- endcapture -%}
+            {%- if entry.booktitle == entry.abbr or entry.booktitle contains '(' -%}{%- assign venue_abbr = '' -%}{%- endif -%}
+            {%- capture entrytype -%}<em>{% if entry.booktitle == entry.abbr %}<strong>{{entry.booktitle}}</strong>{% else %}{{entry.booktitle}}{{ venue_abbr }}{% endif %}</em>,{%- endcapture -%}
           {%- else -%}
             {%- capture entrytype -%}{%- endcapture -%}
           {%- endif -%}
@@ -182,8 +181,11 @@
             <a href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">Slides</a>
             {%- endif %}
           {%- endif %}
+          {%- if entry.video %}
+            <a href="{{ entry.video }}" class="btn btn-sm z-depth-0" role="button">Video</a>
+          {%- endif %}
           {%- if entry.website %}
-            <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" role="button">Website</a>
+            <a href="{{ entry.website }}" class="btn btn-sm z-depth-0" role="button">Project Page</a>
           {%- endif %}
           </div>
 
