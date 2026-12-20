@@ -17,6 +17,7 @@ news: true  # includes a list of news items
 projects: true  # includes a list of projects
 selected_papers: false # includes a list of papers marked as "selected={true}"
 social: false  # includes social icons at the bottom of the page
+visitor_map: true  # MapMyVisitors globe below the news
 ---
 
 ## About Me
